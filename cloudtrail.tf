@@ -21,6 +21,19 @@ resource "aws_s3_bucket" "cloudtrail_bucket" {
   bucket = var.cloudtrail_bucket_name
 }
 
+resource "aws_s3_bucket_public_access_block" "cloudtrail_bucket_public_access_block" {
+  count  = var.create_cloudtrail ? 1 : 0
+  bucket = aws_s3_bucket.cloudtrail_bucket[0].id
+
+  # S3 can reject changes to the policy and the public access block made at the same time
+  depends_on = [aws_s3_bucket_policy.cloudtrail_bucket_policy]
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
 resource "aws_s3_bucket_lifecycle_configuration" "cloudtrail_bucket_lifecycle" {
   count  = var.create_cloudtrail ? 1 : 0
   bucket = aws_s3_bucket.cloudtrail_bucket[0].id
