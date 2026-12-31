@@ -1,0 +1,14 @@
+# Workflows pin actions to commit SHAs (with a `# vX.Y.Z` comment), so a moved tag
+# can't change the code they run. Dependabot opens PRs to bump those pins.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      github-actions:
+        patterns:
+          - "*"
